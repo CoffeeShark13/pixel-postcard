@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>像素郵局 · Pixel Post</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1d354c;background:radial-gradient(#ddd7c8 .8px,transparent 1px) 0 0/16px 16px,#f6f3e9;font:16px "Microsoft JhengHei",sans-serif}
+header,main,footer{width:min(1080px,92%);margin:auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:30px 0 22px;border-bottom:2px solid}h1{display:flex;align-items:center;margin:0;gap:13px;font-size:28px;letter-spacing:2px}small,b,footer{font:bold 13px monospace;letter-spacing:1px}small{display:block;color:#bf493a;margin-top:3px}button,input{font:inherit;color:inherit}button{cursor:pointer;background:#fffdf5;border:1.7px solid;border-radius:7px;font-weight:bold;padding:10px 13px;box-shadow:0 2px #1d354c}button:hover{filter:brightness(.94)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.4;cursor:default}#save{background:#e65440;color:white;border:2px solid #1d354c;padding:12px 20px}
+main{display:grid;grid-template-columns:1fr 310px;gap:34px;margin:36px auto;align-items:center}article,aside{border:2px solid;border-radius:12px;box-shadow:4px 5px #1d354c;background:#fffdf6;min-width:0}article{background:repeating-linear-gradient(135deg,#df5744 0 17px,#fffdf6 17px 34px,#346082 34px 51px,#fffdf6 51px 68px);padding:9px}section{background:#fffdf6;padding:18px;border-radius:4px}canvas{display:block;width:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair;outline:2px solid}
+input{width:80%;background:none;border:none;border-bottom:1px dashed #a6a497;padding:8px 0;font-weight:bold;font-size:clamp(15px,1.6vw,22px)}section .row{margin-top:16px}aside{padding:22px}h3{font-size:15px;margin:0 0 14px}hr{border:0;border-top:1px dashed #bab9ae;margin:21px 0}.row button{flex:1;font-size:14px;padding:10px 2px}svg{display:block;margin:0 auto 6px}button[aria-pressed=true]{background:#ffda75}#colors{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}#colors button{aspect-ratio:1;padding:0;box-shadow:none;border:1px solid #24354b55}#colors button[aria-pressed=true]{outline:2px solid #1d354c;outline-offset:2px}p{font-size:14px;line-height:1.6;margin:15px 0 0;color:#526373}footer{border-top:1px solid #aaa998;padding:18px 0 30px;color:#526373}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:22px;margin:22px auto}aside{padding:16px}#colors{grid-template-columns:repeat(9,1fr);gap:7px}header{padding:16px 0}h1{font-size:20px;gap:7px}#save{font-size:14px;padding:10px}section{padding:10px}section .row{margin-top:9px}hr{margin:15px 0}footer{font-size:11px}}
+</style>
+<header><h1><svg width="49" height="40" viewBox="0 0 16 13" shape-rendering="crispEdges"><path fill="#20374b" d="M0 2H16V13H0Z"/><path fill="#ffcf74" d="M1 3H15V12H1Z"/><path fill="none" stroke="#20374b" d="M1 3L8 9L15 3"/><path fill="#e65440" d="M5 1H6V0H8V1H9V0H11V1H12V4H11V5H10V6H7V5H6V4H5Z"/></svg><span>像素郵局<small>PIXEL POST</small></span></h1><button id="save">↓　下載 PNG</button></header>
+<main><article><section><canvas id="art" width="48" height="32" aria-label="像素明信片畫布"></canvas><div class="row"><input id="msg" maxlength="24" value="把今天的夕陽寄給你。" aria-label="明信片短句" placeholder="寫一句想說的話…"><b id="count"></b></div></section></article>
+<aside><h3>繪圖工具</h3><div class="row" id="tools"></div><p id="hint"></p><hr><div class="row"><h3>調色盤</h3><h3 id="hex"></h3></div><div id="colors"></div><hr>
+<div class="row"><button id="undo">↶ 復原</button><button id="redo">↷ 重做</button></div><br><div class="row"><button id="reset">載入日落</button><button id="clearAll">清空畫布</button></div></aside></main>
+<footer><span>✦　48 × 32 PX</span><span id="status" role="status">點一下文字，寫下你的留言</span></footer>
+<script>
+const $=id=>document.getElementById(id),c=$('art'),ctx=c.getContext('2d'),pal='fffaf0 ffdf85 ffaa69 f67762 e34b48 a94365 f8b6ac c591be 8975ad 555685 30385e 192a43 376598 509ac0 89d7db 4fa68a 29675e 67445b'.split(' ').map(s=>'#'+s)
+let a=[],past=[],future=[],color=4,mode=0,last=null
+function scene(){
+a=Array.from({length:1536},(_,i)=>[8,7,6,2,3,12,10][[4,8,12,16,20,28,32].findIndex(y=>i<48*y)])
+function r(x,y,w,h,k){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<48&&j>=0&&j<32)a[j*48+i]=k}
+for(let y=6;y<20;y++)for(let x=0;x<48;x++)if((x-29)**2+(y-15)**2<39)r(x,y,1,1,y<15?0:1)
+for(let [x,y] of [[-3,6],[13,9],[37,4],[41,12]]){r(x,y,11,1,6);r(x+3,y-1,5,1,6);r(x+5,y-2,2,1,6);r(x-2,y+1,16,1,2)}
+for(let i=0;i<42;i++)r(i*31%48,20+i*7%12,1+i%5,1,i%2?13:9)
+for(let i=0;i<12;i++)r(23+i*7%6,20+i,10-i%4*2,1,i<5?1:3)
+for(let x=0;x<48;x++){let h=Math.max(0,Math.round(6-x/3+Math.sin(x)),Math.floor((x-34)/2));r(x,20-h,1,h,9)}
+for(let x=0;x<24;x++){let y=19+Math.floor(x*.45+Math.sin(x*.8));r(x,y,1,32-y,11);r(x,y,1,1,10)}
+r(8,13,5,10,0);r(7,18,7,5,0);r(7,18,7,2,4);r(8,14,5,2,4);r(7,12,7,1,11);r(8,9,5,3,11);r(9,10,3,2,1);r(7,8,7,1,11);r(8,7,5,1,4);r(9,6,3,1,4);r(10,4,1,2,11);r(10,21,2,2,11);r(10,16,1,1,11)
+for(let [x,y] of [[18,5],[22,3],[37,10]]){r(x,y,1,1,11);r(x+1,y+1,1,1,11);r(x+2,y,1,1,11)}
+}
+function stash(){try{localStorage.setItem("pixel-post-v1",JSON.stringify([a,$("msg").value]));$("status").textContent="草稿已儲存在此瀏覽器"}catch{$("status").textContent="無法暫存，請下載 PNG"}} function draw(){a.forEach((k,i)=>{ctx.fillStyle=pal[k];ctx.fillRect(i%48,i/48|0,1,1)});$('undo').disabled=!past.length;$('redo').disabled=!future.length}
+function remember(){past.push(a.slice());if(past.length>60)past.shift();future=[]}
+function step(from,to){if(from.length){to.push(a);a=from.pop();draw()}}
+$('undo').onclick=()=>step(past,future);$('redo').onclick=()=>step(future,past)
+$('reset').onclick=()=>{remember();scene();draw()};$('clearAll').onclick=()=>{remember();a.fill(0);draw()}
+function select(m){mode=m;[...$('tools').children].forEach((b,i)=>b.setAttribute('aria-pressed',m===i));$('hint').textContent=['點按或拖曳，在卡片上畫畫。','拖曳擦除，讓格子恢復紙色。','點一下，填滿相連的同色區域。'][m]}
+;['畫筆','橡皮擦','油漆桶'].forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="'+['M3 21l1-5L17 3l4 4L8 20z M14 6l4 4','M8 20l-6-6L14 2l8 8-10 10H8M7 9l8 8M9 20h13','M3 13L12 4l8 8-9 9z M5 2l8 8M4 13h14M21 16v4'][i]+'"/></svg>'+s;b.onclick=()=>select(i);$('tools').append(b)})
+pal.forEach((s,i)=>{let b=document.createElement('button');b.title=s;b.style.background=s;b.onclick=()=>{color=i;$('hex').textContent=s.toUpperCase();[...$('colors').children].forEach((e,j)=>e.setAttribute('aria-pressed',i===j));if(mode===1)select(0)};$('colors').append(b)})
+$('colors').children[color].click();select(0);scene();try{let [pixels,note]=JSON.parse(localStorage.getItem("pixel-post-v1"));if(Array.isArray(pixels)&&pixels.length===1536&&pixels.every(i=>Number.isInteger(i)&&pal[i])&&typeof note==="string"){a=pixels;$("msg").value=note.slice(0,24);$("status").textContent="已載入上次的草稿"}}catch{}draw();document.addEventListener("pointerup",e=>{if(e.target===c)stash()});asideSave();function asideSave(){document.querySelector("aside").addEventListener("click",e=>{if(["undo","redo","clearAll","reset"].includes(e.target.id))stash()})}
+function pos(e){let b=c.getBoundingClientRect();return [Math.max(0,Math.min(47,Math.floor((e.clientX-b.left)*48/b.width))),Math.max(0,Math.min(31,Math.floor((e.clientY-b.top)*32/b.height)))]}
+function paint(e){let [x,y]=pos(e),[u,v]=last,n=Math.max(1,Math.abs(x-u),Math.abs(y-v));for(let i=0;i<=n;i++)a[Math.round(v+(y-v)*i/n)*48+Math.round(u+(x-u)*i/n)]=mode?0:color;last=[x,y];draw()}
+c.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;let [x,y]=pos(e),p=y*48+x,k=a[p];if(mode===2&&k===color)return;remember()
+if(mode===2){let q=[p];while(q.length){let i=q.pop();if(a[i]!==k)continue;a[i]=color;q.push(i-48,i+48);if(i%48)q.push(i-1);if(i%48<47)q.push(i+1)}draw()}else{c.setPointerCapture(e.pointerId);last=[x,y];paint(e)}}
+c.onpointermove=e=>{if(last&&c.hasPointerCapture(e.pointerId))paint(e)};c.onlostpointercapture=()=>last=null
+const msg=$('msg');msg.oninput=()=>$('count').textContent=msg.value.length+'/24';msg.oninput();msg.addEventListener("input",stash)
+$('save').onclick=()=>{let out=document.createElement('canvas');out.width=1280;out.height=960;let g=out.getContext('2d');g.fillStyle=pal[0];g.fillRect(0,0,1280,960);g.imageSmoothingEnabled=false;g.drawImage(c,40,40,1200,800);g.fillStyle=pal[11];g.font='bold 44px sans-serif';g.fillText(msg.value,40,918,1200);let link=document.createElement('a');link.download='pixel-post.png';link.href=out.toDataURL();link.click()}
+</script></html>
+
+
